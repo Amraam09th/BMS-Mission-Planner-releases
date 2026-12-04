@@ -1,0 +1,4 @@
+# The version-specific transforms match source lines and embed these files as text.
+*.cjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
