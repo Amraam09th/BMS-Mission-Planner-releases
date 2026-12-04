@@ -6,6 +6,12 @@ The changes cover reference loading, campaign import, map detail reads, and pilo
 
 At detailed map zoom, objective and model readers share one directory lookup per theater and up to four concurrent file reads. Chart prefetch selects the nearest 40 visible objective instances before checking the cache. Returning to the same view reuses those classes. Panning drops obsolete queued work and preserves requests from open datacards.
 
+Validation messages appear as in-app notifications. Naming, replacing, and deleting items use the activity panel. You can keep using the planner while a decision is open. If you change the relevant selection or edit the item, the earlier approval expires.
+
+Opening the map updates the pilot data without rebuilding a hidden DTC editor. The Datacards page and its thumbnails share table data for a single redraw. Flight panels that need the same aircraft definition share the file read. Changing the Falcon folder clears those results.
+
+On first opening Briefing, the planner displays the tab and prepares its report a row at a time. It checks for navigation between rows. Printing continues to use the complete report.
+
 ## Review in the application source tree
 
 Use Node.js 22 or later. From this directory, run the following against the original 0.2.1 frontend. Choose a new output filename.
@@ -40,3 +46,5 @@ node --test
 Open `test/activity-panel.html` in Edge or Chrome for the browser checks. They exercise concurrent jobs, ETA, partial completion, and a background control during file review.
 
 For a native smoke test, use a copy of a campaign in a separate planner profile. Open a flight, zoom into map detail, pan away, and revisit the same area. Verify that nearby detail appears, repeated zooms at the same location settle, and the window responds to input. On both a fresh and a populated planner cache, check the final source count and the campaign record count against the stock build.
+
+Open Datacards, Briefing, and DTC for the same flight. Compare the finished content with the original release. Open a rename or delete review, use another control, and cancel. Reopen the review, change the selection or edit the item, and confirm that the outdated approval leaves the data intact.

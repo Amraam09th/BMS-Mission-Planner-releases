@@ -35,7 +35,7 @@ function useReferencePaths() {
     try {
       const metadata = await invoke("cache_read_meta", { name });
       // Preserve the resolver's choice on an existing/custom installation.
-      if (metadata && metadata.source_path?.toLowerCase() !== path.toLowerCase()) return read.call(this, name, fileName);
+      if (metadata && normalize(metadata.source_path || "") !== normalize(path)) return read.call(this, name, fileName);
       const modified = await invoke("file_mtime", {path});
       if (modified == null) return read.call(this, name, fileName);
       if (metadata && metadata.source_mtime === modified) {
@@ -208,3 +208,5 @@ module.exports = function activity(html) {
   replace(writeAnchor, 'if (!stillCurrent()) throw new Error("The flight, kneeboard selection or destination changed.");\n            ' + writeAnchor);
   return html;
 };
+
+module.exports.useReferencePaths = useReferencePaths;

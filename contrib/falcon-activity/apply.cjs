@@ -4,13 +4,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
+const { Script } = require("node:vm");
 const transforms = [
   require("./activity.cjs"),
+  require("./native-reads.cjs"),
   require("./references.cjs"),
   require("./map-files.cjs"),
   require("./missions.cjs"),
   require("./viewport.cjs"),
-  require("./file-reviews.cjs")
+  require("./file-reviews.cjs"),
+  require("./browser-dialogs.cjs"),
+  require("./renderer.cjs")
 ];
 
 function transformHtml(source, options = {}) {
@@ -22,6 +26,11 @@ function transformHtml(source, options = {}) {
     const next = transform(html, options);
     assert(typeof next === "string" && next !== html, "A progress UI transform did not update the document");
     html = next;
+  }
+  // All inline scripts in this release are classic scripts. In particular,
+  // catch an await introduced outside its event handler before writing a build.
+  for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/gi)) {
+    new Script(match[1], { filename: "Tactical Vector index.html", lineOffset: html.slice(0, match.index).split("\n").length - 1 });
   }
   return usesCRLF ? html.replaceAll("\n", "\r\n") : html;
 }
